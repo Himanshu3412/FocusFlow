@@ -1,0 +1,1420 @@
+FOCUSFLOW AI - COMPLETE PROJECT EXPLANATION
+============================================
+
+1. PROJECT OVERVIEW
+-------------------
+
+FocusFlow AI is a client-side web application designed to help students plan,
+organize, and track their learning.
+
+The application allows a user to:
+
+- Enter a learning goal
+- Choose a skill level
+- Set daily study hours
+- Set a deadline
+- Generate a personalized study roadmap
+- Convert roadmap topics into small daily tasks
+- Use an AI tutor
+- Run a focus timer
+- Track study sessions and streaks
+- View analytics
+- Unlock achievements
+- Save data in the browser
+
+The project is a Single Page Application, or SPA. It has a frontend React
+application and a lightweight Node.js AI proxy server. It does not yet have a
+database, authentication system, or cloud synchronization. Most application
+data is stored in browser localStorage.
+
+The project is mainly a prototype or personal-use application that demonstrates
+how an AI-powered study planner can work in a React frontend.
+
+
+2. MAIN PURPOSE
+---------------
+
+The main purpose of FocusFlow is to reduce study planning friction.
+
+Students often face these problems:
+
+- They do not know where to start
+- A large subject feels overwhelming
+- They cannot decide what to study today
+- They lose track of progress
+- They need quick explanations
+- They find it difficult to maintain consistency
+
+FocusFlow addresses these problems by:
+
+- Generating structured, phased roadmaps
+- Breaking topics into short tasks
+- Providing a daily task queue
+- Tracking streaks and study sessions
+- Giving an AI tutor for explanations and quizzes
+- Offering a Pomodoro-style focus timer
+- Showing visual analytics
+
+
+3. TECHNOLOGY STACK
+-------------------
+
+Core technologies:
+
+- React 19
+- React DOM 19
+- TypeScript 6
+- Vite 8
+- JavaScript ES modules
+
+Styling:
+
+- Tailwind CSS 3
+- PostCSS
+- Autoprefixer
+- Custom CSS variables
+- Tailwind dark-mode class strategy
+
+UI and visualization:
+
+- Lucide React for icons
+- Recharts for charts
+- Canvas Confetti for celebrations
+- Web Audio API for generated sound effects
+
+AI and API:
+
+- Browser fetch API
+- Google Gemini API
+- OpenAI API
+- Built-in adaptive fallback generator
+
+Storage:
+
+- Browser localStorage
+- Typed TypeScript domain models
+- Demo seed data
+
+Development tools:
+
+- Vite React plugin
+- Oxlint
+- TypeScript project references
+- npm
+
+
+4. APPLICATION ENTRY FLOW
+-------------------------
+
+The application starts from src/main.tsx.
+
+main.tsx:
+
+1. Imports React StrictMode.
+2. Imports createRoot from react-dom/client.
+3. Imports global CSS.
+4. Imports the root App component.
+5. Mounts the application into the HTML element with id "root".
+
+App.tsx provides the global providers:
+
+- ThemeProvider
+- AppProvider
+
+ThemeProvider manages light and dark mode.
+
+AppProvider manages application data, navigation, tasks, roadmap, sessions,
+achievements, chat history, and computed statistics.
+
+The application does not use React Router. It uses an activeView state to decide
+which page is displayed.
+
+Possible active views are:
+
+- landing
+- dashboard
+- roadmap
+- tasks
+- tutor
+- analytics
+- timer
+- achievements
+- settings
+
+If activeView is "landing", the landing page is displayed.
+
+For every other view, AppLayout is used. AppLayout contains:
+
+- Desktop sidebar
+- Mobile header
+- Mobile dropdown menu
+- Mobile bottom navigation
+- Main content area
+- Achievement toast
+
+
+5. GLOBAL STATE MANAGEMENT
+--------------------------
+
+The central application state is implemented in src/context/AppContext.tsx.
+
+The AppProvider stores:
+
+- activeView
+- userProfile
+- roadmap
+- todayTasks
+- studySessions
+- achievements
+- latestUnlockedAchievement
+- chatMessages
+- onboarding open/closed state
+- demo mode state
+- selected topic for breakdown
+
+It also exposes functions such as:
+
+- setActiveView
+- updateUserProfile
+- updateRoadmap
+- toggleTaskComplete
+- addTaskToToday
+- addTasksToToday
+- deleteTodayTask
+- recordStudySession
+- addChatMessage
+- clearChatHistory
+- loadDemoData
+- resetAllData
+- setBreakdownTopic
+
+Components access this state through the useApp() hook.
+
+The context also calculates:
+
+- Overall roadmap progress
+- Current study streak
+- Total study hours
+- Completed task count
+- Total task count
+
+
+6. DATA TYPES
+-------------
+
+The main domain types are defined in src/types/index.ts.
+
+Important types include:
+
+UserProfile:
+- name
+- email
+- avatar
+- currentLevel
+- dailyStudyHours
+- deadline
+- primaryGoal
+- goalType
+- theme
+- soundEnabled
+- notificationsEnabled
+- apiKey
+- aiProvider
+- isDemoUser
+
+Roadmap:
+- id
+- title
+- goal
+- level
+- dailyHours
+- deadline
+- goalType
+- phases
+- createdAt
+- updatedAt
+
+RoadmapPhase:
+- id
+- title
+- duration
+- topics
+
+Topic:
+- id
+- phaseId
+- title
+- description
+- order
+- status
+- progress
+- estimatedHours
+- tasks
+- skillsGained
+
+Topic statuses:
+- locked
+- upcoming
+- in_progress
+- completed
+
+Task:
+- id
+- topicId
+- title
+- category
+- durationMinutes
+- completed
+- completedAt
+- dueDate
+- isToday
+- stepNumber
+
+Task categories:
+- learning
+- practice
+- revision
+- quiz
+
+StudySession:
+- id
+- date
+- durationMinutes
+- taskTitle
+- topicId
+- mode
+
+Session modes:
+- pomodoro
+- custom
+
+Achievement:
+- id
+- title
+- description
+- icon
+- unlocked
+- unlockedAt
+- progress
+- maxProgress
+- type
+
+Achievement types:
+- streak
+- tasks
+- hours
+- roadmaps
+- pomodoros
+
+ChatMessage:
+- id
+- sender
+- text
+- timestamp
+- optional codeSnippet
+- optional quiz
+- optional suggestedPrompts
+
+
+7. LANDING PAGE
+---------------
+
+src/pages/LandingPage.tsx is the public welcome page.
+
+It contains:
+
+- FocusFlow branding
+- Theme toggle
+- Feature navigation
+- Hero heading
+- "Create Study Plan" button
+- "Try Live Demo" button
+- Feature cards
+- How-it-works section
+- Dashboard preview
+- Marketing statistics
+
+The "Create Study Plan" button opens the onboarding modal.
+
+The "Try Live Demo" button loads predefined demo data and moves the user to
+the dashboard.
+
+
+8. STUDY PLAN ONBOARDING
+------------------------
+
+src/components/onboarding/OnboardingModal.tsx is a five-step wizard.
+
+Step 1: Learning goal
+
+The user enters a subject or chooses a popular subject.
+
+Examples:
+
+- C++ and Data Structures & Algorithms
+- Full Stack Web Development
+- Python and Machine Learning
+- System Design
+- React Native
+- DevOps
+
+Step 2: Current level
+
+The user selects:
+
+- Beginner
+- Intermediate
+- Advanced
+
+Step 3: Daily study time
+
+The user chooses from preset hours or enters custom hours.
+
+Step 4: Deadline
+
+The user selects a target completion date.
+
+Step 5: Goal type
+
+Examples:
+
+- College exams
+- Campus placements
+- Tech job interview
+- Competitive programming
+- Personal learning
+
+After step 5, the application calls:
+
+aiService.generateStudyPlan(...)
+
+The onboarding component:
+
+1. Shows generation stages.
+2. Sends the user's preferences to the AI service.
+3. Receives a Roadmap object.
+4. Updates the user profile.
+5. Saves the roadmap.
+6. Opens the dashboard.
+
+
+9. DASHBOARD
+------------
+
+src/pages/DashboardView.tsx is the main overview page.
+
+It shows:
+
+- Time-based greeting
+- Current roadmap title
+- Overall roadmap progress
+- Study streak
+- Total hours studied
+- Completed tasks
+- Today's plan
+- Task filters
+- Custom task creation
+- Focus timer shortcut
+- New plan shortcut
+
+The dashboard uses the user profile, roadmap, tasks, and computed statistics
+from AppContext.
+
+Today's tasks can be:
+
+- Filtered as all, pending, or completed
+- Marked complete
+- Deleted
+- Created manually
+
+The dashboard also identifies an active topic from the roadmap and provides
+access to topic breakdown functionality.
+
+
+10. ROADMAP PAGE
+----------------
+
+src/pages/RoadmapView.tsx displays a personalized curriculum.
+
+The roadmap is organized as:
+
+Roadmap
+  -> Phases
+      -> Topics
+          -> Tasks
+
+Each phase has:
+
+- Title
+- Duration
+- Topic list
+
+Each topic has:
+
+- Status
+- Progress percentage
+- Estimated hours
+- Description
+- Skills gained
+- Associated tasks
+
+The page uses a timeline-like layout with topic cards.
+
+Topic status colors and icons indicate:
+
+- Completed
+- In progress
+- Upcoming
+- Locked
+
+Users can expand a topic to:
+
+- See its tasks
+- See its skills
+- Mark tasks complete
+- Request an AI task breakdown
+
+When a task is completed:
+
+- The task is saved
+- The roadmap task is synchronized
+- Topic progress is recalculated
+- The topic status may change
+- Achievements are checked
+
+
+11. DAILY TASKS PAGE
+--------------------
+
+src/pages/TasksView.tsx is the detailed daily task manager.
+
+It provides:
+
+- Search by task title
+- Pending/completed status filter
+- Category filter
+- Task creation
+- Task deletion
+- Task completion
+- Daily completion percentage
+
+A task has a category and duration.
+
+The task creation form allows the user to enter:
+
+- Task title
+- Duration in minutes
+- Category
+
+The page shows a progress card representing:
+
+Completed tasks / Total today's tasks
+
+The task list is filtered locally in React state.
+
+
+12. AI TUTOR PAGE
+-----------------
+
+src/pages/AiTutorView.tsx is a chat-style interface.
+
+The tutor supports:
+
+- User questions
+- Topic context
+- Conversation history
+- Suggested prompts
+- Code snippets
+- Interactive quizzes
+- Chat reset
+
+The user can select a topic from the roadmap.
+
+When the user sends a message:
+
+1. A user ChatMessage is added.
+2. The typing state is enabled.
+3. aiService.askTutor(...) is called.
+4. The AI response is converted into an assistant ChatMessage.
+5. The response is stored in chat history.
+6. The chat scrolls to the latest message.
+
+The response can contain:
+
+- Explanation text
+- Code snippet
+- Suggested prompts
+- Quiz questions
+
+The tutor UI allows:
+
+- Copying code
+- Selecting quiz answers
+- Seeing correct/incorrect feedback
+- Viewing quiz explanations
+
+The chat history is persisted in localStorage.
+
+
+13. FOCUS TIMER PAGE
+--------------------
+
+src/pages/FocusTimerView.tsx implements a Pomodoro-style timer.
+
+Available durations:
+
+- 25 minutes standard
+- 50 minutes deep work
+- Custom duration from 1 to 180 minutes
+
+The timer uses:
+
+- React state
+- window.setInterval
+- useEffect cleanup
+- SVG circle progress
+
+The timer can:
+
+- Start
+- Pause
+- Reset
+- Change duration
+- Link to a today's task
+
+When the timer completes:
+
+1. Timer completion sound plays.
+2. Confetti is launched.
+3. A study session is recorded.
+4. The session is saved in localStorage.
+5. The dashboard and analytics data update.
+6. Achievement progress is checked.
+
+The session stores:
+
+- Duration
+- Date
+- Task title
+- Pomodoro/custom mode
+
+
+14. ANALYTICS PAGE
+------------------
+
+src/pages/AnalyticsView.tsx uses Recharts and utility calculations.
+
+The analytics page shows:
+
+- Total logged hours
+- Current streak
+- Completed task count
+- Weekly study hours chart
+- Topic progress bars
+- 14-week study activity heatmap
+
+The weekly chart:
+
+- Calculates hours for each day of the current week
+- Shows the user's daily target as a reference line
+- Uses a bar chart
+
+The heatmap:
+
+- Aggregates minutes by date
+- Shows the last 98 days
+- Uses five intensity levels
+
+The heatmap levels are:
+
+- 0: no study
+- 1: 1-30 minutes
+- 2: 31-60 minutes
+- 3: 61-120 minutes
+- 4: more than 120 minutes
+
+
+15. ACHIEVEMENTS PAGE
+---------------------
+
+src/pages/AchievementsView.tsx displays the user's badges.
+
+Achievement categories include:
+
+- Streak achievements
+- Task achievements
+- Hour achievements
+- Roadmap achievements
+- Pomodoro achievements
+
+Achievements can be filtered by:
+
+- All
+- Unlocked
+- Locked
+
+The page shows:
+
+- Unlock status
+- Progress
+- Maximum target
+- Unlock date
+- Completion percentage
+
+Achievement checking happens in AppContext.
+
+For example:
+
+- A streak achievement checks the current streak.
+- A task achievement checks completed task count.
+- An hours achievement checks total study hours.
+- A pomodoro achievement checks study-session count.
+
+When an achievement unlocks:
+
+- It is marked unlocked
+- Its unlock date is stored
+- It is saved to localStorage
+- A toast appears
+- A sound plays
+- Confetti is launched
+
+
+16. SETTINGS PAGE
+-----------------
+
+src/pages/SettingsView.tsx manages user preferences.
+
+Settings include:
+
+- Display name
+- Daily study hours
+- Current level
+- Interface theme
+- Sound effects
+- AI provider
+- Server-managed AI provider selection
+- Demo data loading
+- Full reset
+
+AI provider choices:
+
+- Built-in Adaptive Generative Engine
+- Google Gemini
+- OpenAI
+
+The built-in engine does not require an API key. Gemini and OpenAI keys are
+configured only in the server environment and are never stored in browser
+localStorage.
+
+The settings page allows users to:
+
+- Save profile changes
+- Switch between light and dark themes
+- Enable or disable sound
+- Load demo data
+- Reset all local data
+
+
+17. THEME SYSTEM
+----------------
+
+src/context/ThemeContext.tsx manages theme state.
+
+Theme values:
+
+- light
+- dark
+
+On initialization:
+
+1. It checks localStorage for "focusflow_theme".
+2. If no theme is saved, it checks the system color preference.
+3. It falls back to dark mode if storage access fails.
+
+When the theme changes:
+
+- The "dark" class is added or removed from the HTML root element.
+- The theme is saved in localStorage.
+
+Tailwind's darkMode is set to "class", so dark styling is activated by the
+root HTML class.
+
+
+18. LOCAL STORAGE SYSTEM
+------------------------
+
+src/services/storage/localStorageService.ts implements browser persistence.
+
+Stored keys include:
+
+- focusflow_user_profile
+- focusflow_roadmap
+- focusflow_today_tasks
+- focusflow_study_sessions
+- focusflow_achievements
+- focusflow_chat_history
+- focusflow_is_demo
+- focusflow_theme
+
+The storage service has safeGet and safeSet methods.
+
+If JSON parsing or localStorage access fails:
+
+- safeGet returns a fallback value
+- safeSet logs an error
+
+When storage is empty:
+
+- A demo user profile is created
+- A demo roadmap is loaded
+- Demo tasks are loaded
+- Demo sessions are loaded
+- Demo achievements are loaded
+- Demo chat messages are loaded
+
+The storage service also synchronizes task completion:
+
+1. Finds the task in today's task list.
+2. Updates it.
+3. Saves today's tasks.
+4. Finds the same task in the roadmap.
+5. Updates the roadmap task.
+6. Recalculates topic progress.
+7. Updates the topic status.
+8. Saves the roadmap.
+
+
+19. DEMO DATA
+-------------
+
+src/data/demoData.ts contains the complete sample experience.
+
+It includes:
+
+- DEMO_USER
+- DEMO_TASKS
+- DEMO_ROADMAP
+- DEMO_SESSIONS
+- DEMO_ACHIEVEMENTS
+- DEMO_CHAT_MESSAGES
+
+The demo roadmap is a C++ and DSA placement roadmap.
+
+It contains phases such as:
+
+- C++ Fundamentals
+- Core Data Structures
+- Advanced DSA
+
+Demo sessions create realistic streak and hour values.
+
+Demo chat messages show an example tutor conversation.
+
+Demo mode allows the project to be viewed without:
+
+- Creating an account
+- Configuring an API key
+- Starting with empty state
+
+
+20. AI SERVICE
+--------------
+
+src/services/ai/aiService.ts contains the AI logic.
+
+The service supports:
+
+- generateStudyPlan
+- breakDownTopic
+- askTutor
+- generateQuiz
+
+Provider selection:
+
+1. The user profile selects demo, gemini, or openai.
+2. The frontend sends the provider and prompts to /api/ai.
+3. The Node.js proxy reads GEMINI_API_KEY or OPENAI_API_KEY from server
+   environment variables.
+4. The proxy calls the external provider and returns the generated text.
+
+The frontend no longer reads VITE_GEMINI_API_KEY or VITE_OPENAI_API_KEY and
+does not store a user-entered API key.
+
+Gemini integration through the proxy:
+
+- Model: gemini-1.5-flash
+- Server endpoint: Google Generative Language API
+- Response format: JSON
+- Temperature: 0.4
+
+OpenAI integration through the proxy:
+
+- Model: gpt-4o-mini
+- Server endpoint: OpenAI chat completions
+- Response format: JSON object
+- Temperature: 0.4
+
+The service sends:
+
+- A system prompt
+- A user prompt
+- JSON response instructions
+
+If a real API call:
+
+- Fails
+- Times out
+- Returns invalid JSON
+- Is unavailable
+
+The service falls back to its built-in adaptive engine.
+
+
+21. BUILT-IN ADAPTIVE GENERATIVE ENGINE
+---------------------------------------
+
+The built-in engine works without external API keys.
+
+It can generate:
+
+- C++ and DSA roadmaps
+- Web-development roadmaps
+- Python and machine-learning roadmaps
+- Generic fallback roadmaps
+- Topic micro-tasks
+- Tutor responses
+- Quiz questions
+
+Roadmap synthesis:
+
+- Detects goal keywords
+- Chooses a suitable curriculum template
+- Generates phases
+- Generates topics
+- Generates tasks
+- Assigns categories
+- Assigns duration
+- Assigns statuses
+- Assigns estimated hours
+- Assigns skills
+
+The engine uses:
+
+- Goal keyword detection
+- Predefined curriculum templates
+- Context-aware task titles
+- Simulated delay for realistic loading animations
+
+The fallback is a deterministic, local experience rather than a real large
+language model.
+
+
+22. AI PROMPTS
+--------------
+
+src/services/ai/prompts.ts contains prompt templates.
+
+The study-plan prompt asks the model to output:
+
+- A roadmap title
+- 3-4 phases
+- 2-4 topics per phase
+- Topic descriptions
+- Estimated hours
+- Skills gained
+- Actionable tasks
+- Task categories
+- Task durations
+
+The breakdown prompt asks the model to output:
+
+- 4-6 sequential steps
+- 15-45 minute duration
+- Learning/practice/revision category
+- Clear task titles
+
+The tutor prompt asks the model to output:
+
+- Explanation text
+- Optional code snippet
+- Suggested prompts
+- Optional quiz
+
+The system prompt tells the model to:
+
+- Adapt to the student's level
+- Use analogies
+- Be concise
+- Be encouraging
+- Use clean code
+- Return valid JSON
+
+
+23. AI FALLBACK TUTOR BEHAVIOR
+------------------------------
+
+The built-in tutor response generator recognizes certain keywords.
+
+For recursion questions:
+
+- Explains base case
+- Explains recursive step
+- Uses a Russian-doll analogy
+- Shows factorial code
+
+For pointer questions:
+
+- Uses a box-and-GPS analogy
+- Explains address-of
+- Explains dereference
+- Shows pointer code
+
+For STL/vector/map questions:
+
+- Explains common containers
+- Explains complexity
+- Shows C++ code
+
+For quiz requests:
+
+- Generates interactive quiz questions
+- Supplies correct indexes
+- Supplies explanations
+
+For practice/problem requests:
+
+- Provides curated problems
+- Suggests algorithms or techniques
+
+For unknown questions:
+
+- Provides a generic encouraging response
+- Suggests follow-up prompts
+
+
+24. DATE AND ANALYTICS UTILITIES
+--------------------------------
+
+src/utils/dateUtils.ts contains:
+
+- getGreeting
+- formatDate
+- getDaysAgo
+- generatePastWeeksHeatmap
+- calculateStreak
+- calculateWeeklyHours
+
+Greeting behavior:
+
+- Before noon: Good morning
+- Before 6 PM: Good afternoon
+- After 6 PM: Good evening
+
+Streak calculation:
+
+1. Collect dates with at least 15 minutes of study.
+2. Check today's date.
+3. If today is missing, check yesterday.
+4. Count consecutive dates backward.
+5. Stop at the first missing date.
+
+Weekly hours:
+
+- Finds Monday of the current week.
+- Aggregates sessions for each day.
+- Converts minutes to hours.
+- Adds the target daily hours.
+
+
+25. SOUND SYSTEM
+----------------
+
+src/utils/sound.ts uses the Web Audio API.
+
+It creates sounds without external audio files.
+
+Sound effects include:
+
+- Task completion pop
+- Timer completion chime
+- Achievement fanfare
+
+The sound system:
+
+- Creates an AudioContext only when needed
+- Resumes a suspended context
+- Checks the enabled setting
+- Handles browser policy errors
+
+The user can enable or disable sound in settings.
+
+
+26. REUSABLE UI COMPONENTS
+--------------------------
+
+src/components/ui contains reusable components:
+
+Button:
+- Multiple variants
+- Multiple sizes
+- Optional icon
+- Disabled state
+
+Card:
+- Consistent container style
+- Optional hover effect
+
+Badge:
+- Status/category labels
+- Multiple color variants
+
+Modal:
+- Dialog container
+- Backdrop
+- Close behavior
+- Configurable width
+
+ProgressBar:
+- Percentage-based progress
+- Multiple colors
+- Multiple sizes
+
+AchievementToast:
+- Displays newly unlocked achievement
+- Supports dismissal
+
+These components keep the UI consistent across pages.
+
+
+27. RESPONSIVE DESIGN
+---------------------
+
+The application is designed for desktop and mobile.
+
+Desktop:
+
+- Fixed sticky sidebar
+- Navigation items
+- Profile card
+- Study streak card
+- Demo-mode notice
+
+Mobile:
+
+- Compact top header
+- Theme toggle
+- Menu button
+- Full-screen dropdown menu
+- Bottom navigation
+
+The layout uses Tailwind responsive prefixes such as:
+
+- sm:
+- md:
+- lg:
+
+The pages use responsive grids and flexible layouts.
+
+
+28. BUILD AND DEVELOPMENT
+-------------------------
+
+package.json scripts:
+
+npm run dev
+- Starts the Vite development server
+
+npm run build
+- Runs TypeScript project build
+- Runs Vite production build
+
+npm run lint
+- Runs Oxlint
+
+npm run preview
+- Previews the production build
+
+The TypeScript configuration:
+
+- Target: ES2023
+- DOM and DOM.Iterable libraries
+- ESNext modules
+- Bundler module resolution
+- React JSX runtime
+- Vite client types
+- No emitted JavaScript
+
+
+29. IMPORTANT WORKING FLOWS
+---------------------------
+
+Flow 1: Create a roadmap
+
+1. User opens onboarding.
+2. User enters goal and preferences.
+3. aiService generates a roadmap.
+4. Roadmap is saved.
+5. Profile is updated.
+6. Dashboard opens.
+
+Flow 2: Complete a task
+
+1. User marks a task complete.
+2. AppContext calls the storage service.
+3. Today's task is updated.
+4. Roadmap task is synchronized.
+5. Topic progress is recalculated.
+6. Achievement checks run.
+7. Sound/confetti may run.
+
+Flow 3: Finish a focus session
+
+1. Timer reaches zero.
+2. Completion sound plays.
+3. Confetti appears.
+4. A StudySession is created.
+5. Session is saved.
+6. Streak and hour totals update.
+7. Achievement checks run.
+
+Flow 4: Ask AI tutor
+
+1. User enters a question.
+2. User message is added.
+3. AI service is called.
+4. Real API or fallback engine responds.
+5. Assistant message is added.
+6. Chat history is saved.
+
+Flow 5: Break down a topic
+
+1. User opens a topic.
+2. User requests AI breakdown.
+3. Breakdown modal calls aiService.
+4. Micro-tasks are generated.
+5. User selects tasks.
+6. Selected tasks are added to today's plan.
+
+
+30. SECURITY AND LIMITATIONS
+----------------------------
+
+Important limitations:
+
+- The backend currently provides AI proxying and static serving, but not
+  authentication or database-backed accounts.
+- There is no real authentication.
+- There is no database.
+- The application has no cloud synchronization.
+- API keys are server-side environment variables.
+- AI API requests are routed through the backend proxy.
+- Browser data can be cleared by the user.
+- Data does not synchronize across devices.
+- The built-in AI engine is not a real language model.
+- Demo statistics contain baseline values.
+- Some displayed totals include demo/contextual baseline counts.
+
+For a production application, the project would need:
+
+- A backend API
+- Secure server-side API key handling
+- Authentication
+- Database storage
+- Cloud synchronization
+- Server-side input validation
+- Rate limiting
+- Better error monitoring
+- Backup and recovery
+- Privacy controls
+
+
+31. POSSIBLE INTERVIEW QUESTIONS AND ANSWERS
+--------------------------------------------
+
+Q: What is FocusFlow?
+
+A: FocusFlow is a React and TypeScript study-planning application. It generates
+personalized roadmaps, manages tasks, tracks study sessions, provides an AI
+tutor, runs a focus timer, and shows analytics.
+
+Q: Is it a full-stack application?
+
+A: It has a React frontend and a lightweight Node.js proxy server, but it is not
+a complete production full-stack application because it has no authentication
+or database.
+
+Q: How is navigation implemented?
+
+A: Navigation is implemented using an activeView state in AppContext rather
+than React Router.
+
+Q: How is global state managed?
+
+A: React Context is used. AppProvider contains application state and exposes
+actions through useApp().
+
+Q: How is data persisted?
+
+A: The localStorageService stores profile, roadmap, tasks, sessions,
+achievements, chat history, demo mode, and theme data.
+
+Q: How does the AI work?
+
+A: The frontend sends prompts to /api/ai. The server proxy uses server-side
+Gemini or OpenAI credentials. If the proxy is unavailable or fails, the frontend
+uses its built-in fallback engine.
+
+Q: What is the fallback engine?
+
+A: It is a local, context-aware generator using predefined curriculum templates
+and keyword detection. It is not a real language model.
+
+Q: How are tasks synchronized?
+
+A: When a today's task is updated, the storage service finds the matching task
+inside the roadmap and updates it. Topic progress is recalculated.
+
+Q: How is the streak calculated?
+
+A: It collects dates with at least 15 minutes of study. It checks today, then
+yesterday if today is missing, and counts consecutive dates backward.
+
+Q: How is theme handling implemented?
+
+A: ThemeContext reads stored or system preference, adds/removes the dark class
+from the HTML root, and saves the preference.
+
+Q: What chart library is used?
+
+A: Recharts is used for the weekly study-hours bar chart.
+
+Q: How are sounds generated?
+
+A: The Web Audio API creates oscillator-based sounds without external audio
+files.
+
+Q: What is the role of demo data?
+
+A: Demo data gives the application a complete working experience without a
+real account or API key.
+
+Q: What would you improve for production?
+
+A: Add a backend, secure API key handling, authentication, database storage,
+cloud synchronization, server-side validation, rate limiting, monitoring, and
+better privacy controls.
+
+
+32. FINAL SUMMARY
+-----------------
+
+FocusFlow AI is a frontend React/TypeScript application that combines:
+
+- Personalized roadmap generation
+- Daily task management
+- AI tutoring
+- Focus timer functionality
+- Study analytics
+- Achievement gamification
+- Local browser persistence
+- Demo mode
+- Light/dark themes
+
+The project demonstrates a complete user experience for an AI study planner.
+It uses React Context for state, localStorage for persistence, Tailwind for
+styling, Recharts for analytics, a Node.js AI proxy, and Gemini/OpenAI plus a
+built-in fallback engine for AI behavior.
+
+The strongest architectural idea is the separation of:
+
+- UI pages
+- Global context
+- Storage service
+- AI service
+- Domain types
+- Demo data
+- Utility functions
+
+This separation makes the project easier to explain, maintain, and extend.
+
+
+33. RECENT CORRECTNESS AND SECURITY FIXES
+------------------------------------------
+
+The project has been updated to correct the following issues:
+
+1. Roadmap tasks can now be completed even when they are not in today's task
+   list. The storage service updates both today's tasks and roadmap tasks.
+
+2. Reset All Progress now creates a true empty application state instead of
+   restoring demo data.
+
+3. Empty task, session, achievement, and chat arrays are preserved. They are
+   no longer mistaken for missing storage.
+
+4. Creating a real study plan now disables demo mode and persists that state.
+
+5. Dashboard task totals and achievement task counts are calculated from real
+   roadmap and custom-task data. Fake baseline counts were removed.
+
+6. Achievement progress is persisted even when no achievement unlocks.
+
+7. Roadmap progress is passed to roadmap achievements.
+
+8. Tutor prompts include the latest bounded conversation history.
+
+9. The fallback roadmap generator uses level, deadline, and goal type to
+   influence task duration, pacing, and task difficulty.
+
+10. AI requests have a 20-second timeout and an AbortController.
+
+11. API keys are no longer stored in browser localStorage or exposed through
+    Vite environment variables. A Node.js proxy reads server-side keys.
+
+12. The settings page no longer asks for a browser-side API key.
+
+13. The tutor renders basic markdown, including bold text and inline code.
+
+14. Clipboard copy failures are displayed to the user.
+
+15. The focus timer has a completion guard to prevent duplicate session
+    recordings.
+
+16. Date calculations use local date keys to reduce timezone off-by-one errors.
+
+17. Empty roadmap, task, achievement, and analytics states are handled without
+    NaN percentages.
+
+18. The integrated development command starts both the backend proxy and Vite.
+
+
+34. HOW TO RUN THE UPDATED PROJECT
+----------------------------------
+
+Development mode:
+
+1. Set server environment variables if Gemini or OpenAI is needed:
+
+   GEMINI_API_KEY=your_key
+   OPENAI_API_KEY=your_key
+
+2. Run:
+
+   npm run dev
+
+This starts:
+
+- Vite frontend on port 5173
+- AI proxy server on port 8787
+
+Production mode:
+
+1. Run npm run build.
+2. Run npm run start.
+3. Open http://localhost:8787.
+
+The production server serves the dist folder and the /api/ai endpoint.
+
+If no external API key is configured, the application continues to use its
+built-in adaptive fallback engine.
