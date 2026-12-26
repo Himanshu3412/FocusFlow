@@ -2,8 +2,8 @@ import { Roadmap, Task, UserProfile, Achievement, StudySession, ChatMessage } fr
 import { getDaysAgo } from '../utils/dateUtils';
 
 export const DEMO_USER: UserProfile = {
-  name: 'Alex Rivera',
-  email: 'alex.rivera@student.edu',
+  name: 'Himanshu',
+  email: 'himanshu@student.edu',
   avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
   currentLevel: 'Intermediate',
   dailyStudyHours: 3,
